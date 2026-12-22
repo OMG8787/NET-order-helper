@@ -276,4 +276,4 @@
 - run_ui.py：第一次有 FAIL 也重試，並印出第一次失敗的項目（之前只有沒結果才重試、看不到第一次為什麼）。
 - 驗證：全套 275 OK（skipped 6）；走查 5 支 126/126 連三輪（ui_imgedit 一次重試後過：第一次沒結果，單跑連 3 次、同時跑連 2 輪都第一次就過，判斷為忙碌時 Edge 起太慢）；打包 1.3.6 實跑 8795：版號、54 網頁檔相同、/api/acc-dir/check 正常。
 - 已發佈 https://github.com/OMG8787/NET-order-helper/releases/tag/v1.3.6（zip 1287 檔、無 data）；updater.latest() 回 1.3.6（約 85 秒延遲）。
-- 未做：commit／push。本機 d:\claude\NET 不是 git repo；GitHub repo 是 PUBLIC、只有 README（Initial commit），push＝公開全部原始碼。PROGRESS.md／docs/PROGRESS-ARCHIVE.md 有公司內網路徑與使用者原話，tests/fixtures/71-37-353.json 是真實訂單；程式碼沒有真金鑰（test_nvidia 的 nvapi-x 是假值）。等使用者決定範圍。
+- 使用者選「公開全推」：git init 接 origin/main（README）後 commit e00976d（127 檔；.gitignore 排除 data/ dist/ build/ output/ *.zip 反饋/ __pycache__/ .claude/ ~$*；掃過無真金鑰）正常 push（非強制）。之後改完照一般 git 流程 commit＋push。
