@@ -1,0 +1,6 @@
+pymupdf
+openpyxl
+pillow
+anthropic
+openai
+google-genai

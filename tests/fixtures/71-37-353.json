@@ -1,0 +1,28 @@
+{
+ "style_no": "71-37-353", "product_name": "連帽TOP", "factory": "杰鑫", "sales": "鈺宣", "maker": "王婷儀",
+ "doc_date": "115.10.01", "delivery_date": "1/5", "confirm_date": "", "order_qty": "1800", "market": "台灣",
+ "category": "WF", "brand": "WEGO", "sample_no": "WB26-21-0251", "base_size": "M",
+ "fabric": "面料：現-LACE 亿海紡織 1581XJF,150CM 92%N 8%SP,請打1色",
+ "sizes": [{"name": "S", "ratio": "017", "struck": false}, {"name": "M", "ratio": "1", "struck": false},
+           {"name": "L", "ratio": "1", "struck": false}, {"name": "XL", "ratio": "0.7", "struck": false}],
+ "colors": [{"code": "#900", "name": "黑色", "qty": "1000", "ratio": "", "swatch": "6"},
+            {"code": "507", "name": "杏色", "qty": "800", "ratio": "", "swatch": "9"}],
+ "measurements": [
+  {"part": "胸圍", "method": "腋下點下1\"平量", "original": "16 1/2", "sample": "V", "updated": "", "update_date": "", "note": ""},
+  {"part": "下擺", "method": "平量", "original": "16 1/2", "sample": "V", "updated": "", "update_date": "", "note": ""},
+  {"part": "肩寬", "method": "", "original": "13 3/4", "sample": "V", "updated": "", "update_date": "", "note": ""},
+  {"part": "袖攏", "method": "直量", "original": "7 1/2", "sample": "V", "updated": "", "update_date": "", "note": "穿右"},
+  {"part": "身長", "method": "SNP-底", "original": "19", "sample": "V", "updated": "", "update_date": "", "note": ""},
+  {"part": "領內寬", "method": "邊-邊", "original": "5 3/8", "sample": "5 1/2", "updated": "", "update_date": "", "note": ""},
+  {"part": "領高", "method": "", "original": "", "sample": "", "updated": "", "update_date": "", "note": ""},
+  {"part": "前領深", "method": "", "original": "5 3/4", "sample": "V", "updated": "", "update_date": "", "note": ""},
+  {"part": "後領深", "method": "", "original": "1", "sample": "V", "updated": "", "update_date": "", "note": ""},
+  {"part": "袖長", "method": "肩點量", "original": "5 7/8", "sample": "6", "updated": "", "update_date": "", "note": "穿右"},
+  {"part": "袖口寬", "method": "平量", "original": "5 3/4", "sample": "V", "updated": "", "update_date": "", "note": "穿右"},
+  {"part": "帽長", "method": "", "original": "12", "sample": "V", "updated": "12 3/4", "update_date": "11/25", "note": ""},
+  {"part": "帽寬", "method": "", "original": "8 5/8", "sample": "8 1/2", "updated": "", "update_date": "", "note": ""},
+  {"part": "帽繩長", "method": "", "original": "19", "sample": "15", "updated": "", "update_date": "", "note": "穿右"}
+ ],
+ "remarks": ["*原樣當M號，其餘做工同原樣", "11/25 後領加單面布包光，車線沒彈，下擺齊長，帽沿直順"],
+ "doubts": []
+}

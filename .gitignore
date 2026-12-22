@@ -1,0 +1,14 @@
+# 含 API Key、工作紀錄、使用者設定：絕不上傳
+data/
+# 打包產物與輸出
+dist/
+build/
+output/
+*.zip
+# 使用者反饋內容
+反饋/
+# 本機暫存與工具索引
+__pycache__/
+*.pyc
+.claude/
+~$*

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>NET 製單助手</title>
+<link rel="stylesheet" href="/static/style.css">
+<script>/* 夜間模式：先套用，避免開啟時閃一下白畫面 */ if (localStorage.getItem("theme") === "dark") document.documentElement.classList.add("dark");</script>
+</head>
+<body>
+<header>
+  <h1>NET 製單助手 <small id="appVer" class="ver"></small></h1>
+  <span id="aiBadge" class="badge"></span>
+  <span id="tplBadge" class="badge"></span>
+  <span class="spacer"></span>
+  <button id="btnHelp" class="helpBtn">操作小助手</button>
+  <button id="btnFeedback">反饋</button>
+  <button id="btnOpenOut">開啟輸出資料夾</button>
+  <button id="btnSettings">設定</button>
+  <button id="btnTheme" title="切換白天／夜間畫面">🌙 夜間</button>
+</header>
+<div id="helper" hidden>
+  <div class="hhead"><b>操作小助手</b><span class="spacer"></span><button class="small" id="btnHelpClose">關閉</button></div>
+  <div id="helperBody"></div>
+</div>
+
+<div id="layout">
+  <aside>
+    <div id="drop" class="drop">
+      <b>把檔案拖到這裡</b>
+      <small>PDF／ZIP／圖片 → 新工作<br>Excel 範本 (.xlsx) → 設為範本</small>
+      <input type="file" id="filePick" multiple hidden>
+      <button id="btnPick">或選擇檔案…</button>
+    </div>
+    <div id="jobList"></div>
+  </aside>
+
+  <main id="main">
+    <div id="empty" class="empty">
+      <p>左邊拖入通知單 PDF 開始。第一次用可以先看 <button id="btnTourStart2" class="primary">新手教學</button> <button id="btnWhatsNew2">本次更新導覽</button></p>
+      <ol>
+        <li>第一次使用：右上「設定」→「AI 服務」在要用的 AI 填入 API Key（填了誰的就用誰）</li>
+        <li>把 Excel 範本拖進來（之後會記住）</li>
+        <li>拖入 PDF → AI 自動辨識 → 在這裡檢查、改、打評語 → 「輸出 Excel」</li>
+      </ol>
+    </div>
+
+    <div id="jobView" hidden>
+      <section id="viewer">
+        <div class="vbar">
+          <span id="pageTabs"></span>
+          <span class="spacer"></span>
+          <span class="hint">截圖範圍：</span>
+          <span id="cropBtns"></span>
+        </div>
+        <div id="pageWrap"><div id="pageBox"><img id="pageImg" alt=""><div id="cropLayer"></div></div></div>
+      </section>
+
+      <section id="form">
+        <div class="fbar">
+          <b id="jobTitle"></b>
+          <span id="jobStatus" class="badge"></span>
+          <span class="spacer"></span>
+          <button id="btnExtract">AI 辨識</button>
+          <button id="btnExport" class="primary">輸出 Excel</button>
+        </div>
+        <div id="doubts"></div>
+        <nav id="tabs">
+          <button data-tab="basic" class="on">基本資料</button>
+          <button data-tab="qty">尺碼・顏色・件數</button>
+          <button data-tab="size">尺寸</button>
+          <button data-tab="comment">產樣與評語</button>
+          <button data-tab="log">紀錄</button>
+        </nav>
+        <div class="tab" id="tab-basic"></div>
+        <div class="tab" id="tab-qty" hidden></div>
+        <div class="tab" id="tab-size" hidden></div>
+        <div class="tab" id="tab-comment" hidden></div>
+        <div class="tab" id="tab-log" hidden></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<dialog id="typeDlg"></dialog>
+<dialog id="fbDlg">
+  <h3>寫反饋給管理程式的人</h3>
+  <div class="row"><b>類型</b>
+    <label><input type="radio" name="fbKind" value="問題" checked> 問題／錯誤</label>
+    <label><input type="radio" name="fbKind" value="建議"> 建議／想要的功能</label>
+    <label><input type="radio" name="fbKind" value="其他"> 其他</label></div>
+  <textarea id="fbText" rows="8" placeholder="發生什麼事？在哪個畫面、按了什麼、預期是什麼、實際變成什麼。&#10;例：71-75104 輸出後，尺寸表 100 碼胸圍是 4 1/2，應該是 13 1/2。"></textarea>
+  <div class="row"><b>截圖</b><span class="muted">在框內按 Ctrl+V 貼上截圖，或</span>
+    <button class="small" id="fbPick">選擇圖片…</button><input type="file" id="fbFile" accept="image/*" multiple hidden></div>
+  <div id="fbPics" class="fbPics"></div>
+  <label class="row"><input type="checkbox" id="fbJob" checked> 附上目前開著的這份工作資訊（檔名、貨號、最近紀錄；不含 API Key）</label>
+  <div class="row"><button id="fbSave" class="primary">存成反饋檔</button><button id="fbOpen">開啟反饋資料夾</button>
+    <span class="spacer"></span><button id="fbCancel">取消</button></div>
+</dialog>
+<dialog id="settingsDlg">
+  <form method="dialog" id="settingsForm"></form>
+</dialog>
+<div id="busy" hidden><div><span id="busyText">處理中…</span></div></div>
+<div id="toast"></div>
+<div id="quotaChip" hidden></div>
+<script src="/static/penguin.js"></script>
+<script src="/static/imgedit.js"></script>
+<script src="/static/tour.js"></script>
+<!-- 主程式拆成多個檔（共用同一個全域範圍），順序不可換：core → job → comment → actions → settings → help → app -->
+<script src="/static/core.js"></script>
+<script src="/static/job.js"></script>
+<script src="/static/comment.js"></script>
+<script src="/static/actions.js"></script>
+<script src="/static/settings.js"></script>
+<script src="/static/glossary.js"></script>
+<script src="/static/setmore.js"></script>
+<script src="/static/help.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

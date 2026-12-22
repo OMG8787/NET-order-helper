@@ -1,0 +1,52 @@
+﻿類別,名稱,模型ID（填進程式用這個）,狀態,可用於本程式讀通知單,說明
+Gemini 4,Gemini 4 Carbon,gemini-4-carbon,穩定,可,最強推理模型；1M context、輸出 64K/1M；文字、圖片、音訊、影片、PDF
+Gemini 4,Gemini 4 Neon,gemini-4-neon,穩定,可,前沿等級、任務完成快；1M context
+Gemini 4,Gemini 4 Hydrogen,gemini-4-hydrogen,穩定,可,速度與效率兼顧，日常工作；官方建議新專案使用；1M context
+Gemini 4,Gemini 4 Argon,gemini-4-argon,穩定,可,較 Carbon 快、每輪 token 較省
+Gemini 3,Gemini 3.8 Flash,gemini-3.8-flash,穩定（上一代）,可,上一代 Flash，軟體工程、代理、企業流程
+Gemini 3,Gemini 3.6 Flash,gemini-3.6-flash,穩定（上一代）,可,兼顧速度與多模態
+Gemini 3,Gemini 3.5 Flash-Lite,gemini-3.5-flash-lite,穩定,可,3.5 最快、最便宜
+Gemini 3,Gemini 3.1 Flash-Lite,gemini-3.1-flash-lite,穩定,可,低成本
+Gemini 3,Gemini 3.1 Pro,gemini-3.1-pro-preview,預覽,可,預覽版
+Gemini 3,Gemini 3 Flash,gemini-3-flash-preview,預覽,可,預覽版
+Gemini 3,Gemini 3.8 Live,gemini-3.8-live,穩定,否,即時語音代理
+Gemini 3,Gemini 3.8 Live Extended Thinking,gemini-3.8-live-extended-thinking,穩定,否,高推理即時語音
+Gemini 3,Gemini 3.8 Flash TTS,gemini-3.8-flash-tts,穩定,否,文字轉語音
+Gemini 3,Gemini 3.8 Flash-Lite TTS,gemini-3.8-flash-lite-tts,穩定,否,文字轉語音（低成本）
+Gemini 3,Nano Banana 2.1,gemini-nano-banana-2.1,穩定,否,圖片生成與編輯
+Gemini 3,Nano Banana 2,gemini-3.1-flash-image,穩定,否,圖片生成與編輯
+Gemini 3,Nano Banana 2 Lite,gemini-3.1-flash-lite-image,穩定,否,圖片生成（最便宜）
+Gemini 3,Nano Banana Pro,gemini-3-pro-image,穩定,否,專業圖片生成 4K
+Gemini 3,Gemini 3.5 Transcribe,gemini-3.5-transcribe / gemini-3.5-transcribe-live,穩定,否,語音轉文字
+Gemini 3,Gemini Omni Flash,gemini-omni-1.2-flash / gemini-omni-1.1-flash,穩定,否,影片生成 15 秒
+Gemini 3,Gemini 3.5 Live Translate,gemini-3.5-live-translate-preview,預覽,否,即時語音翻譯
+Gemini 3,Gemini 3.1 Flash Live,gemini-3.1-flash-live-preview,預覽（舊）,否,舊版即時語音，建議改 3.8 Live
+Gemini 3,Gemini 3.1 Flash TTS,gemini-3.1-flash-tts-preview,預覽（舊）,否,舊版 TTS
+Gemini 2.5,Gemini 2.5 Flash,gemini-2.5-flash,已棄用,不建議,2026-12-01 起自動轉到 gemini-3.5-flash-lite
+Gemini 2.5,Gemini 2.5 Flash-Lite,gemini-2.5-flash-lite,限既有用戶,不建議,新專案建議 Gemini 4 Hydrogen 或 3.5 Flash-Lite
+Gemini 2.5,Gemini 2.5 Pro,gemini-2.5-pro,已棄用,不建議,2026-12-01 起自動轉到 gemini-3.8-flash
+Gemini 2.5,Nano Banana,gemini-2.5-flash-image,—,否,圖片生成
+Gemini 2.5,Gemini 2.5 Flash Live,gemini-2.5-flash-native-audio-preview-12-2025,預覽,否,即時語音
+Gemini 2.5,Gemini 2.5 Flash TTS,gemini-2.5-flash-preview-tts,預覽,否,TTS
+Gemini 2.5,Gemini 2.5 Pro TTS,gemini-2.5-pro-preview-tts,預覽,否,TTS
+生成媒體,Genie 4,genie-4,穩定,否,即時互動世界生成
+生成媒體,Imagen 4,imagen-4.0-generate,已關閉,否,文字生圖（已關閉）
+音樂,Lyria 3.5,lyria-3.5,穩定,否,完整歌曲生成
+音樂,Lyria 3 Clip,lyria-3-clip-preview,預覽,否,30 秒短曲
+音樂,Lyria 3 Pro,lyria-3-pro-preview,預覽,否,上一代歌曲生成
+音樂,Lyria RealTime,lyria-realtime-exp,實驗,否,即時音樂串流
+工具與代理,Gemini Deep Research,deep-research-preview-04-2026,預覽,否,自動多步研究報告
+工具與代理,Gemini Deep Research Max,deep-research-max-preview-04-2026,預覽,否,更完整的研究
+工具與代理,Antigravity Agent,antigravity-preview-09-2026,預覽,否,託管代理（沙箱執行）
+特殊任務,Gemini Decision 1,gemini-decision-1,穩定,否,是非／選擇／評分決策（Decisions API）
+特殊任務,Gemini Embedding 2,gemini-embedding-2,穩定,否,多模態向量嵌入
+特殊任務,Gemini Embedding,gemini-embedding-001,穩定,否,文字向量嵌入
+特殊任務,Gemini Robotics ER 2,gemini-robotics-er-2-preview,預覽,否,機器人具身推理
+已關閉,Gemini Robotics ER 1.6,gemini-robotics-er-1.6-preview,已關閉,否,
+已關閉,Computer Use,gemini-2.5-computer-use-preview-10-2025,已關閉,否,
+已關閉,Gemini 2.0 Flash,gemini-2.0-flash,已關閉,否,
+已關閉,Gemini 2.0 Flash-Lite,gemini-2.0-flash-lite,已關閉,否,
+已關閉,Gemini 3.1 Flash-Lite Preview,gemini-3.1-flash-lite-preview,已關閉,否,
+已關閉,Gemini 3 Pro Preview,gemini-3-pro-preview,已關閉,否,
+
+來源,https://aistudio.google.com/docs/models?hl=zh-tw（2026-12-02 擷取）
