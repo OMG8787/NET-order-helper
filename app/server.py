@@ -4,6 +4,7 @@ import mimetypes
 import os
 import socket
 import traceback
+from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
@@ -39,9 +40,24 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _index(self):
+        """首頁；上鎖中（暫時關閉、有新版還沒更新）只送全黑遮罩（不送操作畫面，用開發工具拿掉遮罩也沒有東西可按）。"""
+        html = (WEB / "index.html").read_text(encoding="utf-8")
+        reason = self._lock_reason()
+        if reason:
+            mask = f'<div id="closedMask" role="alert"><p>{escape(reason)}</p></div>'
+            js = "".join(f'<script src="/static/{f}"></script>' for f in ("core.js", "app.js"))  # 只為了檢查新版
+            html = html.partition("<body>")[0] + f"<body>{mask}{js}</body></html>"
+        data = html.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        self.wfile.write(data)
+
     def _body(self):
-        n = int(self.headers.get("Content-Length") or 0)
-        return self.rfile.read(n) if n else b""
+        return self._raw
 
     def _jbody(self):
         b = self._body()
@@ -54,6 +70,9 @@ class Handler(BaseHTTPRequestHandler):
         return origin is None or origin == f"http://{host}"
 
     def _route(self, method):
+        # 一進來就收完送來的內容：沒收完就回覆（拒絕、找不到工作）Windows 會直接斷線，畫面會誤以為程式關了
+        n = int(self.headers.get("Content-Length") or 0)
+        self._raw = self.rfile.read(n) if n else b""
         url = urlparse(self.path)
         parts = [unquote(p) for p in url.path.strip("/").split("/") if p]
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
@@ -97,9 +116,26 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError("沒有這個動作")
         return dict(glossary.save(g), labels=defaults.GLOSS_FIELDS)
 
+    def _lock_reason(self):
+        """上鎖原因；空字串＝可以用。①暫時關閉（version.CLOSED）②查到新版還沒更新。"""
+        a = updater.AVAILABLE
+        return self.server.closed or (f"有新版 v{a['version']}，更新後才能繼續使用" if a else "")
+
+    def _locked(self, method, p):
+        """真正的鎖在這裡，不靠畫面（使用者：「不要那種開啟開發工具把遮這關掉就可以用」「之後的必須更新也要做相同的，沒更新就不能使用」）。
+        只放行首頁、靜態檔與更新；查到新版那一刻已經開著的工作，另外放行自動存檔、看進度、停止，才不會掉資料。"""
+        if not self._lock_reason() or p == ["api", "update"]:
+            return False
+        if method == "GET" and (not p or p[0] in ("index.html", "static")):
+            return False
+        job_end = len(p) == 4 and p[:2] == ["api", "jobs"] and (method, p[3]) in (("POST", "save"), ("GET", "progress"), ("POST", "cancel"))
+        return bool(self.server.closed) or not job_end
+
     def _dispatch(self, method, p, q):
+        if self._locked(method, p):
+            return self._json({"error": self._lock_reason(), "locked": True}, 503)
         if method == "GET" and (not p or p[0] in ("index.html",)):
-            return self._file(WEB / "index.html")
+            return self._index()
         if method == "GET" and p[0] == "static":
             target = (WEB / "/".join(p[1:])).resolve()
             if WEB.resolve() not in target.parents:
@@ -147,7 +183,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 updater.apply_update()
             except Exception as e:
-                return self._json({"error": f"更新失敗：{e}。先繼續用目前版本，稍後再試。"}, 500)
+                return self._json({"error": str(e)}, 500)
             import threading
             threading.Timer(1.5, os._exit, args=(0,)).start()
             return self._json({"ok": True})
@@ -377,6 +413,7 @@ class ExclusiveServer(ThreadingHTTPServer):
     # Windows 預設的 SO_REUSEADDR 會讓兩個程式同時佔同一個埠，瀏覽器可能連到別的程式
     allow_reuse_address = False
     daemon_threads = True
+    closed = ""  # 有字＝暫時關閉中（main.py 帶入 version.CLOSED）
 
     def server_bind(self):
         if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
@@ -384,5 +421,7 @@ class ExclusiveServer(ThreadingHTTPServer):
         super().server_bind()
 
 
-def make_server(port=0):
-    return ExclusiveServer(("127.0.0.1", port), Handler)
+def make_server(port=0, closed=""):
+    srv = ExclusiveServer(("127.0.0.1", port), Handler)
+    srv.closed = closed
+    return srv

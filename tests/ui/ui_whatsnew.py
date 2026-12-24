@@ -162,10 +162,13 @@ async def main():
         await ev("loadState()")
         await asyncio.sleep(0.5)
         await ev("replayWhatsNew()")
-        await wait_tour()
-        n3 = int((await ev("document.querySelector('#tour .tourStep').textContent")).split("/")[1])
-        want = len([1 for _ in range(1)]) and None
-        ok("沒有紀錄時只列這一版的項目", n3 < total and (await ev("WHATS_NEW.map(x=>x.ver).filter(v=>verNum(v)<verNum(S.version)).sort((a,b)=>verNum(b)-verNum(a))[0]")) + " 之後" in await ev("document.querySelector('#tour .tourText').textContent"), f"{n3} 步")
+        if await ev("WHATS_NEW.some(x=>x.ver===S.version)"):
+            await wait_tour()
+            n3 = int((await ev("document.querySelector('#tour .tourStep').textContent")).split("/")[1])
+            ok("沒有紀錄時只列這一版的項目", n3 < total and (await ev("WHATS_NEW.map(x=>x.ver).filter(v=>verNum(v)<verNum(S.version)).sort((a,b)=>verNum(b)-verNum(a))[0]")) + " 之後" in await ev("document.querySelector('#tour .tourText').textContent"), f"{n3} 步")
+        else:  # 這一版沒有新功能項目（例 1.3.7 暫時關閉）：只提示，不跳空的導覽
+            await asyncio.sleep(0.5)
+            ok("這版沒有新功能：只提示、不跳導覽", await ev("!document.querySelector('#tour h3')?.textContent && document.querySelector('#toast').textContent.includes('沒有需要說明的新功能')"))
         await ev("Tour.end()")
         # 新安裝（沒有金鑰、沒有 seen_version）：不跳、直接記下版號
         s = store.load_settings(); s.pop("seen_version", None); s["api_keys"] = {}

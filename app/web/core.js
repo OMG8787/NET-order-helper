@@ -12,6 +12,7 @@ async function api(path, opt = {}) {
   let r;
   try { r = await fetch(path, opt); } catch { serverGone(); throw Object.assign(new Error(GONE_MSG), { gone: true }); }
   const j = await r.json().catch(() => ({ error: `伺服器回應異常（${r.status}）` }));
+  if (j.locked) checkUpdate();  // 程式因為有新版上鎖了：馬上跳更新畫面（被關掉也會再跳）
   if (!r.ok || j.error) throw new Error(j.error || r.statusText);
   return j;
 }
@@ -57,6 +58,7 @@ async function checkUpdate() {
   const u = await api("/api/update").catch(() => null);
   const a = u?.available;
   if (!a) return false;
+  if ($("#updBar")) return true;  // 等回應時別的呼叫已經放了
   const bar = document.createElement("div");
   bar.id = "updBar";
   bar.className = "updBlock";
@@ -101,6 +103,12 @@ async function checkUpdate() {
     }
   };
   return true;
+}
+
+// 使用中也一直看有沒有新版（問的是本機程式，GitHub 由 updater.py 每 5 分鐘查）；剛開啟時背景查詢要幾秒，先多問幾次
+function watchUpdate() {
+  for (const sec of [0, 3, 10]) setTimeout(() => checkUpdate(), sec * 1000);
+  setInterval(() => checkUpdate(), 15 * 1000);
 }
 
 // ---------- 載入 ----------

@@ -4,7 +4,14 @@
 // 沒被接住的錯誤也顯示出來（以前按鈕出錯只會寫在主控台，看起來像「沒反應」）
 window.addEventListener("error", (e) => toast("程式錯誤：" + esc(e.message || e.error), true, 15000));
 window.addEventListener("unhandledrejection", (e) => e.reason?.gone || toast("程式錯誤：" + esc(e.reason?.message || e.reason), true, 15000));
+// 上鎖中（version.py 的 CLOSED 有字，或查到新版還沒更新；server.py 會只送 #closedMask，並拒絕其他所有功能）：這裡不綁任何功能；
+// 只留新版檢查，查到新版時更新畫面會蓋在遮罩上面，才收得到重新開放的版本。
+function closedMode() {
+  for (const t of ["dragover", "drop"]) window.addEventListener(t, (e) => e.preventDefault());  // 拖檔案進來不要被瀏覽器打開
+  watchUpdate();
+}
 window.addEventListener("DOMContentLoaded", async () => {
+  if ($("#closedMask")) return closedMode();
   // 使用者要求：PDF／ZIP／範本只認左上的拖放框；辨識結果區（#form）整塊都可以拖照片＝加入產樣照片
   setupDrop($("#drop"), uploadFiles);
   setupDrop($("#form"), formDrop);
@@ -43,7 +50,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   setupCropDrawing();
   await loadState();
   const news = await checkWhatsNew();  // 剛更新完：先跳「更新完畢」並帶到設定頁逐項確認新功能
-  for (const sec of [3, 10, 30]) setTimeout(() => checkUpdate(), sec * 1000);  // 背景查 GitHub 需要幾秒，晚點再問
+  watchUpdate();
   if (!S.settings.template_path) toast("第一次使用：請把 Excel 範本 (.xlsx) 拖到左上「把檔案拖到這裡」框。");
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get("tab")) S.tab = h.get("tab");

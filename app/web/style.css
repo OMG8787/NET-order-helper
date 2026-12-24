@@ -524,3 +524,7 @@ table.t.aidTable td input { text-align: left; }
 .lcBtn { padding: 1px 8px; font-weight: bold; }
 .lcBtn.on { outline: 2px solid #1e66f5; background: #eef4ff; }
 html.dark .lcBtn.on { background: #1d2b45; }
+
+/* 暫時關閉的全黑遮罩：蓋過所有東西，只低於更新畫面 #updBar（10000） */
+#closedMask { position: fixed; inset: 0; z-index: 9500; background: #000; color: #fff; display: flex; align-items: center; justify-content: center; text-align: center; }
+#closedMask p { margin: 24px; font-size: 32px; font-weight: 600; }

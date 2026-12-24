@@ -1,4 +1,4 @@
-"""更新（只在打包版 exe）：開啟時在背景查 GitHub 最新 Release，有新版就在畫面上方提示；使用者按「現在更新」
+"""更新（只在打包版 exe）：開啟時與之後每 5 分鐘在背景查 GitHub 最新 Release，有新版就在畫面上方提示；使用者按「現在更新」
 才下載 zip、關掉程式換檔、再自動開啟。
 
 使用者原話：「我希望發佈到github，然後當我有新版發布時，另一台裝置開啟後發現版號不對就自動更新成新版」；
@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -129,17 +130,50 @@ def restore_migration(path=None):
 AVAILABLE = {}
 
 
+# 使用者 2026-12-24：「我希望5分鐘掃一次，這樣我這邊臨時更新，遠端也可以抓到，最多延遲五分鐘」
+# 這裡 4 分半＋畫面每 15 秒來問一次（core.js watchUpdate）＝5 分鐘內跳出來
+CHECK_SECONDS = 270
+
+
+def latest_tag(repo=UPDATE_REPO, timeout=10):
+    """最新版號（看 releases/latest 網址轉到哪個 tag）；連不上回空字串。
+    不用 API：API 沒登入每個 IP 每小時只能查 60 次，同公司多台電腦共用一個 IP，每 5 分鐘查會超過。"""
+    if not repo:
+        return ""
+    req = urllib.request.Request(f"https://github.com/{repo}/releases/latest", method="HEAD",
+                                 headers={"User-Agent": "NET-order-helper-updater"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            url = r.geturl()
+    except Exception:
+        return ""
+    return url.rsplit("/tag/", 1)[1].lstrip("vV") if "/tag/" in url else ""
+
+
+def check_once():
+    """查一次：有比目前（和已記下的）更新的版本就記在 AVAILABLE（不下載）。"""
+    tag = latest_tag()
+    if not is_newer(tag) or tag == AVAILABLE.get("version"):
+        return
+    rel = latest()
+    if not rel or not is_newer(rel["version"]):  # API 次數用完或還沒同步：檔名固定（release.py make_zip），直接組網址，只是沒有更新說明
+        rel = {"version": tag, "zip": f"https://github.com/{UPDATE_REPO}/releases/download/v{tag}/NET-order-helper-{tag}.zip", "notes": ""}
+    AVAILABLE.update(rel)
+    print(f"有新版 {rel['version']}（目前 {VERSION}），更新後才能繼續使用。")
+
+
 def check_in_background():
-    """打包版開啟時呼叫：背景查 GitHub，有新版就記在 AVAILABLE（不下載、不擋開啟）。"""
+    """打包版開啟時呼叫：背景查 GitHub，之後每 CHECK_SECONDS 秒再查（不下載、不擋開啟）。"""
     if not getattr(sys, "frozen", False):
         return None
 
     def run():
-        rel = latest()
-        if rel and is_newer(rel["version"]):
-            AVAILABLE.clear()
-            AVAILABLE.update(rel)
-            print(f"有新版 {rel['version']}（目前 {VERSION}），畫面上方可選擇要不要更新。")
+        while True:
+            try:
+                check_once()
+            except Exception as e:  # 查一次失敗不能讓之後都不查
+                print(f"檢查新版失敗，稍後再查：{e}")
+            time.sleep(CHECK_SECONDS)
     t = threading.Thread(target=run, daemon=True)
     t.start()
     return t

@@ -10,9 +10,11 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     from app.server import make_server
     from app import updater
+    from app.version import CLOSED
 else:
     from .server import make_server
     from . import updater
+    from .version import CLOSED
 
 EDGE = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
         r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"]
@@ -43,12 +45,13 @@ def main():
     updater.check_in_background()  # 打包版：背景查新版，畫面上方詢問要不要更新（不自動更新）
     port = int(os.environ.get("NET_PORT", "8731"))
     try:
-        srv = make_server(port)
+        srv = make_server(port, CLOSED)
     except OSError:
-        srv = make_server(0)  # 埠被占用就換一個
+        srv = make_server(0, CLOSED)  # 埠被占用就換一個
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     print(f"NET 製單助手已啟動：{url}\n關閉這個黑色視窗就會結束程式。")
-    _cleanup()
+    if not CLOSED:  # 暫時關閉中不刪工作紀錄（使用者看不到、也沒機會處理）
+        _cleanup()
     if "--no-window" not in sys.argv:
         threading.Timer(0.5, open_window, args=(url,)).start()
     try:
